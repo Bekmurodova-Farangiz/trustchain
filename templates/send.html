@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Send — Cryptographic Steps{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-header-row">
+        <div>
+            <h1>Message Secured</h1>
+            <p class="subtitle">
+                Message from <strong>{{ sender }}</strong> passed through
+                all 4 cryptographic layers successfully.
+            </p>
+        </div>
+        <div class="header-badge badge-success-pill">
+            ✓ All steps complete
+        </div>
+    </div>
+</div>
+
+<!-- Step-by-step breakdown -->
+{% for step in steps %}
+<div class="step-card">
+    <div class="step-header">
+        <div class="step-badge">Step {{ step.number }}</div>
+        <h2 class="step-name">{{ step.name }}</h2>
+    </div>
+    <p class="step-explanation">{{ step.explanation }}</p>
+    <div class="step-output">
+        <div class="output-label">OUTPUT</div>
+        <pre class="output-value">{{ step.output }}</pre>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Final token card -->
+<div class="card token-summary">
+    <div class="token-summary-header">
+        <h2>📦 Final JWT Token</h2>
+        <span class="token-badge">RS256 signed</span>
+    </div>
+    <p class="token-desc">
+        Copy this token and paste it into the
+        <a href="{{ url_for('receive') }}">Receive</a> page to verify it,
+        or visit <a href="{{ url_for('tamper') }}">Tamper Demo</a> to see
+        what happens when even one character is changed.
+    </p>
+    <pre class="token-box">{{ token }}</pre>
+    <div class="button-row">
+        <a href="{{ url_for('receive') }}" class="btn btn-success">
+            ✅ &nbsp;Verify This Token
+        </a>
+        <a href="{{ url_for('tamper') }}" class="btn btn-danger">
+            ⚠ &nbsp;Tamper Demo
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            ← Send Another
+        </a>
+    </div>
+</div>
+
+{% endblock %}

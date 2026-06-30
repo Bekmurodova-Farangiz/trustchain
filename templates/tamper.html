@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Tamper Demo — Detecting Forgery{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>⚠ Tamper Demo</h1>
+    <p class="subtitle">
+        The app automatically takes the last generated token, flips <strong>one character</strong>
+        in its payload, then runs the full verification pipeline — proving that even the smallest
+        change is detected immediately.
+    </p>
+</div>
+
+{% if no_token %}
+
+<div class="card info-card">
+    <div class="info-icon">ℹ️</div>
+    <h2>No Token to Tamper With</h2>
+    <p>
+        You need to send a message first so TrustChain has a token in memory
+        to demonstrate tampering on.
+    </p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        Go Send a Message
+    </a>
+</div>
+
+{% else %}
+
+<!-- Side-by-side token comparison -->
+<div class="compare-grid">
+    <div class="card compare-card compare-original">
+        <div class="compare-label label-blue">🔵 ORIGINAL TOKEN</div>
+        <div class="compare-sub">Generated from your message</div>
+        <pre class="token-box token-original">{{ original_token }}</pre>
+    </div>
+
+    <div class="compare-divider">
+        <div class="divider-icon">⚡</div>
+        <div class="divider-label">position {{ tamper_position }}<br>'{{ original_char }}' → 'A'</div>
+        <div class="divider-arrow">→</div>
+    </div>
+
+    <div class="card compare-card compare-tampered">
+        <div class="compare-label label-red">🔴 TAMPERED TOKEN</div>
+        <div class="compare-sub">One character changed in payload</div>
+        <pre class="token-box token-tampered">{{ tampered_token }}</pre>
+    </div>
+</div>
+
+<!-- Result banner -->
+<div class="banner banner-failure">
+    <div class="banner-icon">❌</div>
+    <div class="banner-content">
+        <div class="banner-title">TAMPERING DETECTED — TOKEN REJECTED</div>
+        <div class="banner-message">
+            The verification pipeline caught the forgery at:
+            <strong>{{ result.failed_at }}</strong><br>
+            Reason: {{ result.reason }}
+        </div>
+    </div>
+</div>
+
+<!-- Step-by-step breakdown of what happened -->
+<h2 class="section-title">What Happened Step by Step</h2>
+
+{% for step in result.steps %}
+<div class="step-card {% if step.success %}step-ok{% else %}step-fail{% endif %}">
+    <div class="step-header">
+        <div class="step-badge {% if step.success %}badge-ok{% else %}badge-fail{% endif %}">
+            {% if step.success %}✓{% else %}✗{% endif %} &nbsp;Step {{ step.number }}
+        </div>
+        <h2 class="step-name">{{ step.name }}</h2>
+    </div>
+    <p class="step-explanation">{{ step.explanation }}</p>
+    <div class="step-output">
+        <div class="output-label {% if step.success %}label-ok{% else %}label-fail{% endif %}">
+            {% if step.success %}PASSED{% else %}FAILED — FORGERY CAUGHT HERE{% endif %}
+        </div>
+        <pre class="output-value">{{ step.output }}</pre>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Explanation card -->
+<div class="card explainer-card">
+    <h2>🎓 Why Does One Character Break Everything?</h2>
+    <div class="explainer-body">
+        <div class="explainer-point">
+            <div class="ep-icon">🔏</div>
+            <div>
+                <strong>The JWT signature covers the entire header and payload.</strong>
+                The RS256 algorithm computes an RSA signature over the exact bytes
+                of <code>base64url(header).base64url(payload)</code>.  Changing
+                any single byte in that string produces a completely different
+                signature hash — the old signature no longer matches.
+            </div>
+        </div>
+        <div class="explainer-point">
+            <div class="ep-icon">🧮</div>
+            <div>
+                <strong>Avalanche effect.</strong>
+                SHA-256 (used internally by RS256) exhibits the avalanche effect:
+                a one-bit input change flips roughly 50 % of the output bits.
+                An attacker cannot produce a valid signature for the modified payload
+                without access to the RSA private key.
+            </div>
+        </div>
+        <div class="explainer-point">
+            <div class="ep-icon">🛡️</div>
+            <div>
+                <strong>This is the entire point of digital signatures.</strong>
+                They cryptographically <em>bind</em> the signer's identity to an
+                exact version of the data.  Any alteration — intentional forgery
+                or accidental corruption — is detected before the data is trusted.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="button-row">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Send Another Message</a>
+    <a href="{{ url_for('receive') }}" class="btn btn-secondary">Verify a Token Manually</a>
+</div>
+
+{% endif %}
+
+{% endblock %}

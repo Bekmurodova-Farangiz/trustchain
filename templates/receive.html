@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Receive — Verify a Token{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Verify a Token</h1>
+    <p class="subtitle">
+        Paste a TrustChain JWT token below.  The app will run all three
+        verification checks and reveal the original message if everything passes.
+    </p>
+</div>
+
+<!-- Token input form -->
+<div class="card form-card">
+    <h2 class="card-title">Token Input</h2>
+    <form action="{{ url_for('receive') }}" method="POST">
+        <div class="form-group">
+            <label for="token">JWT Token</label>
+            <textarea
+                id="token"
+                name="token"
+                rows="6"
+                placeholder="Paste the JWT token here…"
+                required
+            >{{ token }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            🔍 &nbsp;Verify Token
+        </button>
+    </form>
+</div>
+
+{% if result %}
+
+<!-- Result banner -->
+{% if result.success %}
+<div class="banner banner-success">
+    <div class="banner-icon">✅</div>
+    <div class="banner-content">
+        <div class="banner-title">VERIFICATION SUCCESSFUL — MESSAGE AUTHENTIC</div>
+        <div class="banner-message">
+            Authenticated sender: <strong>{{ result.sender }}</strong><br>
+            Original message: <strong>"{{ result.message }}"</strong>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="banner banner-failure">
+    <div class="banner-icon">❌</div>
+    <div class="banner-content">
+        <div class="banner-title">VERIFICATION FAILED — MESSAGE REJECTED</div>
+        <div class="banner-message">
+            Failed at step: <strong>{{ result.failed_at }}</strong><br>
+            Reason: {{ result.reason }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Verification steps -->
+<h2 class="section-title">Verification Steps</h2>
+
+{% for step in result.steps %}
+<div class="step-card {% if step.success %}step-ok{% else %}step-fail{% endif %}">
+    <div class="step-header">
+        <div class="step-badge {% if step.success %}badge-ok{% else %}badge-fail{% endif %}">
+            {% if step.success %}✓{% else %}✗{% endif %} &nbsp;Step {{ step.number }}
+        </div>
+        <h2 class="step-name">{{ step.name }}</h2>
+    </div>
+    <p class="step-explanation">{{ step.explanation }}</p>
+    <div class="step-output">
+        <div class="output-label {% if step.success %}label-ok{% else %}label-fail{% endif %}">
+            {% if step.success %}PASSED{% else %}FAILED{% endif %}
+        </div>
+        <pre class="output-value">{{ step.output }}</pre>
+    </div>
+</div>
+{% endfor %}
+
+{% endif %}
+
+{% endblock %}

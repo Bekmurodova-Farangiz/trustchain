@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustChain — {% block title %}Cryptographic Data Integrity{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="lock-icon">🔐</span>
+        <span class="brand-name">TrustChain</span>
+        <span class="brand-sub">Fake Data Prevention with Cryptotools</span>
+    </div>
+    <ul class="nav-links">
+        <li>
+            <a href="{{ url_for('index') }}"
+               class="{% if request.endpoint == 'index' %}active{% endif %}">
+                Home
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('send') }}"
+               class="{% if request.endpoint == 'send' %}active{% endif %}">
+                Send
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('receive') }}"
+               class="{% if request.endpoint == 'receive' %}active{% endif %}">
+                Receive
+            </a>
+        </li>
+        <li>
+            <a href="{{ url_for('tamper') }}"
+               class="{% if request.endpoint == 'tamper' %}active{% endif %} nav-danger">
+                ⚠ Tamper Demo
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<main class="container">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>TrustChain &mdash; SHA-256 &bull; RSA-2048-PSS &bull; AES-256-CBC &bull; JWT/RS256</p>
+    <p class="footer-sub">Keys generated in memory at startup &bull; No data persisted to disk</p>
+</footer>
+
+</body>
+</html>

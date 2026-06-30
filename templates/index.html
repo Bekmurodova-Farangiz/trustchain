@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Home — Compose a Secure Message{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Compose a Secure Message</h1>
+    <p class="subtitle">
+        Your message will pass through four cryptographic layers before being
+        transmitted as a compact, tamper-evident JWT token.
+    </p>
+</div>
+
+<!-- Pipeline overview diagram -->
+<div class="pipeline">
+    <div class="pipeline-step">
+        <div class="ps-icon">🔵</div>
+        <div class="ps-num">1</div>
+        <div class="ps-title">SHA-256</div>
+        <div class="ps-desc">Hash</div>
+    </div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step">
+        <div class="ps-icon">🔑</div>
+        <div class="ps-num">2</div>
+        <div class="ps-title">RSA-2048</div>
+        <div class="ps-desc">Sign</div>
+    </div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step">
+        <div class="ps-icon">🔒</div>
+        <div class="ps-num">3</div>
+        <div class="ps-title">AES-256</div>
+        <div class="ps-desc">Encrypt</div>
+    </div>
+    <div class="pipeline-arrow">→</div>
+    <div class="pipeline-step">
+        <div class="ps-icon">📦</div>
+        <div class="ps-num">4</div>
+        <div class="ps-title">JWT/RS256</div>
+        <div class="ps-desc">Bundle</div>
+    </div>
+</div>
+
+<!-- Compose form -->
+<div class="card form-card">
+    <h2 class="card-title">New Message</h2>
+    <form action="{{ url_for('send') }}" method="POST">
+        <div class="form-group">
+            <label for="sender">Sender Name</label>
+            <input
+                type="text"
+                id="sender"
+                name="sender"
+                placeholder="e.g. Alice"
+                maxlength="80"
+                required
+            >
+        </div>
+        <div class="form-group">
+            <label for="message">Message</label>
+            <textarea
+                id="message"
+                name="message"
+                rows="5"
+                placeholder="Type your confidential message here…"
+                required
+            ></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">
+            🔒 &nbsp;Secure &amp; Send Message
+        </button>
+    </form>
+</div>
+
+<!-- How it works summary -->
+<div class="how-grid">
+    <div class="how-card">
+        <div class="how-icon">🛡️</div>
+        <h3>Integrity</h3>
+        <p>SHA-256 + RSA signatures ensure the message cannot be altered without detection.</p>
+    </div>
+    <div class="how-card">
+        <div class="how-icon">🕵️</div>
+        <h3>Confidentiality</h3>
+        <p>AES-256-CBC encryption keeps the message unreadable to anyone without the key.</p>
+    </div>
+    <div class="how-card">
+        <div class="how-icon">✍️</div>
+        <h3>Authenticity</h3>
+        <p>RSA digital signatures bind the sender's identity to the exact message content.</p>
+    </div>
+    <div class="how-card">
+        <div class="how-icon">📋</div>
+        <h3>Non-repudiation</h3>
+        <p>The JWT/RS256 envelope makes the entire proof self-contained and portable.</p>
+    </div>
+</div>
+
+{% endblock %}
